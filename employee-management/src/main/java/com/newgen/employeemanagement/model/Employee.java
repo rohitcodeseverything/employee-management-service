@@ -45,7 +45,15 @@ public abstract class Employee implements Payable, Cloneable, Comparable<Employe
 
     @OneToOne(mappedBy = "employee", cascade = CascadeType.ALL)
     @PrimaryKeyJoinColumn
+    @JsonIgnore
     private EmployeeDetail detail;
+
+
+    @ManyToOne(fetch = FetchType.LAZY ,
+                cascade = { CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH , CascadeType.DETACH})
+    @JoinColumn(name = "manager_id")
+    @JsonIgnore
+    private Manager manager;
 
     @Transient
     private Set<String> skills = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
@@ -134,7 +142,8 @@ public abstract class Employee implements Payable, Cloneable, Comparable<Employe
     }
 
     public void keepRelationshipsOf(Employee stored) {
-        this.detail = stored.detail;
+        this.detail = stored.getDetail();
+        this.manager = stored.getManager();
     }
 
     protected String extraFields() {

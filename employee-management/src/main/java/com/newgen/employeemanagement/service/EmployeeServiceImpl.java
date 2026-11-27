@@ -2,10 +2,12 @@ package com.newgen.employeemanagement.service;
 
 import com.newgen.employeemanagement.dao.EmployeeRepository;
 import com.newgen.employeemanagement.model.Employee;
+import com.newgen.employeemanagement.model.Manager;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -29,16 +31,27 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    @Transactional
     public Employee save(Employee employee) {
         return employeeRepository.save(employee);
     }
 
     @Override
+    @Transactional
     public void deleteById(Integer id) {
-        employeeRepository.deleteById(id);
+        employeeRepository.findById(id).ifPresent(employee -> {
+                if(employee instanceof Manager manager) {
+                    for(Employee report : manager.getReports()) {
+                        report.setManager(null);
+                    }
+                }
+                employeeRepository.delete(employee);
+        });
+
     }
 
     @Override
+    @Transactional
     public void deleteAll() {
         employeeRepository.deleteAll();
     }

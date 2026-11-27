@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -47,11 +48,16 @@ public class EmployeeManagementApplication {
         rahul.setDetail(new EmployeeDetail("rahul.verma@newgen.example", "+91 98450 10002"));
         priya.setDetail(new EmployeeDetail("priya.singh@newgen.example", "+91 98450 10003"));
         meera.setDetail(new EmployeeDetail("meera.nair@newgen.example", "+91 98450 10004"));
-        List<Employee> employees = List.of(asha, rahul, priya, meera);
+        asha.add(rahul);
+        asha.add(priya);
+        asha.add(meera);
+        Manager saved = (Manager) employeeService.save(asha);
+        List<Employee> employees = new ArrayList<>();
+        employees.add(saved);
+        employees.addAll(saved.getReports());
         for (Employee employee : employees) {
-            Employee saved = employeeService.save(employee);
-            log.info("Saved " + saved.designation() + " " + saved.getName()
-                    + ". Generated id: " + saved.getId());
+            log.info("Saved " + employee.designation() + " " + employee.getName()
+                    + ". Generated id: " + employee.getId());
         }
     }
 
