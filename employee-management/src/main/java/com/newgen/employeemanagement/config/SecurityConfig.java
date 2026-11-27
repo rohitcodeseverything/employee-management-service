@@ -5,43 +5,20 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
-import org.springframework.security.config.annotation.SecurityConfigurer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.provisioning.JdbcUserDetailsManager;
+import org.springframework.security.provisioning.UserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+
+import javax.sql.DataSource;
 
 @Configuration
 public class SecurityConfig {
 
 
     @Bean
-    public InMemoryUserDetailsManager userDetailsManager() {
-
-        UserDetails rahul =
-                User.builder()
-                        .username("rahul")
-                        .password("{noop}rahul123")
-                        .roles("EMPLOYEE")
-                        .build();
-
-        UserDetails asha =
-                User.builder()
-                        .username("asha")
-                        .password("{noop}asha123")
-                        .roles("EMPLOYEE", "MANAGER")
-                        .build();
-
-        UserDetails admin =
-                User.builder()
-                        .username("Revati")
-                        .password("{noop}revati123")
-                        .roles("EMPLOYEE", "MANAGER", "ADMIN")
-                        .build();
-
-        return new InMemoryUserDetailsManager(rahul, asha, admin);
-
+    public UserDetailsManager userDetailsManager(DataSource dataSource) {
+        return new JdbcUserDetailsManager(dataSource);
     }
 
 

@@ -1,5 +1,6 @@
 package com.newgen.employeemanagement.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import jakarta.persistence.*;
@@ -41,6 +42,10 @@ public abstract class Employee implements Payable, Cloneable, Comparable<Employe
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private EmployeeStatus status;
+
+    @OneToOne(mappedBy = "employee", cascade = CascadeType.ALL)
+    @PrimaryKeyJoinColumn
+    private EmployeeDetail detail;
 
     @Transient
     private Set<String> skills = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
@@ -117,6 +122,19 @@ public abstract class Employee implements Payable, Cloneable, Comparable<Employe
                 ", skills=" + skills +
                 (extras.isEmpty() ? "" : ", " + extras) +
                 '}';
+    }
+
+    // Keep both sides of the one-to-one in sync; @MapsId on EmployeeDetail needs
+    // detail.employee set so it can copy this employee's id.
+    public void setDetail(EmployeeDetail detail) {
+        this.detail = detail;
+        if (detail != null) {
+            detail.setEmployee(this);
+        }
+    }
+
+    public void keepRelationshipsOf(Employee stored) {
+        this.detail = stored.detail;
     }
 
     protected String extraFields() {

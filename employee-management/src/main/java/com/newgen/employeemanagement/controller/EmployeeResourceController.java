@@ -63,6 +63,10 @@ public class EmployeeResourceController {
         if (existingEmployee == null) {
             throw new EmployeeNotFoundException("Employee id not found - " + employee.getId());
         }
+        if (existingEmployee.isPresent()) {
+           var emp =  existingEmployee.get();
+           emp.keepRelationshipsOf(existingEmployee.get());
+        }
         return new ResponseEntity<>(employeeService.save(employee), HttpStatus.OK);
     }
 
