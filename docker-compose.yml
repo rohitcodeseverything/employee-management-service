@@ -1,0 +1,35 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: employeedb
+      MYSQL_USER: empuser
+      MYSQL_PASSWORD: emppass
+    ports:
+      - "3306:3306"   # clashes with a local MySQL on 3306; use "3307:3306" if one is running
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uempuser", "-pemppass"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: ./employee-management
+    image: employee-management:0.0.1
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      # Override the localhost URL from application.properties
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/employeedb
+      SPRING_DATASOURCE_USERNAME: empuser
+      SPRING_DATASOURCE_PASSWORD: emppass
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql-data:
