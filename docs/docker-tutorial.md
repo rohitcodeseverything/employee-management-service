@@ -2,7 +2,7 @@
 
 A beginner-friendly, step-by-step guide to running this Spring Boot service in Docker.
 
-**Progress:** Step 1 ✅ · Step 2 ✅ · Step 3 ⏭ next
+**Progress:** Step 1 ✅ · Step 2 ✅ · Step 3 ✅ · Step 4 ⏭ next
 
 ---
 
@@ -42,7 +42,7 @@ What we end up with is **two boxes that talk to each other**:
 
 1. **Build an image** from the Dockerfile ✅
 2. **Run a container** from that image ✅
-3. Start a database container and connect the two by hand
+3. Start a database container and connect the two by hand ✅
 4. Replace all of that with Docker Compose
 5. Volumes: how data survives restarts
 6. Everyday commands: logs, stop, clean up
@@ -243,6 +243,129 @@ docker rm ems     # delete the container (the image stays on the shelf!)
 
 ---
 
+## Step 3: Two containers, connected by hand
+
+Last time the app crashed because it looked for MySQL at `localhost`, which inside the box means the
+box itself. Now MySQL gets **its own box**, and we teach the two boxes to find each other.
+
+### The idea: a Docker network
+
+Docker can build a **private neighborhood** (a *network*) for containers. Inside it, every
+container can reach the others **by name**, like kids on the same street who know each other's names.
+
+```
+          🏘  network: ems-net
+ ┌──────────────────────────────────────┐
+ │  📦 ems (app)  ──── "mysql:3306" ──▶ 📦 mysql │
+ └───────▲──────────────────────────────┘
+         │ -p 8080:8080  (only the app gets a door to the outside)
+       🧑 you
+```
+
+The app's database address changes from `localhost` to **`mysql`**, the name of the other
+container. Docker translates the name into the right address.
+
+### 🛠 Before you start
+
+```bash
+docker ps -a                # look for leftovers
+docker compose down         # if the compose stack is still up (run from the repo root)
+docker rm -f ems            # only if an old "ems" exists
+```
+
+### 🛠 Part A: Make the network
+
+```bash
+docker network create ems-net
+docker network ls           # ems-net should appear
+```
+
+### 🛠 Part B: Start MySQL
+
+Run from the **repo root** (the folder containing `docker/` and `docker-compose.yml`), because the
+command uses `$(pwd)`:
+
+```bash
+docker run -d --name mysql --network ems-net \
+  -e MYSQL_ROOT_PASSWORD=rootpass \
+  -e MYSQL_DATABASE=employeedb \
+  -e MYSQL_USER=empuser \
+  -e MYSQL_PASSWORD=emppass \
+  -v "$(pwd)/docker/mysql/init:/docker-entrypoint-initdb.d:ro" \
+  mysql:8.4
+```
+
+- `--network ems-net`: move this container into our neighborhood.
+- `--name mysql`: its name on the street. **The app will use this name.**
+- `-e MYSQL_...`: settings the MySQL image reads on first start. It creates the database
+  `employeedb` and the user `empuser`.
+- `-v host_folder:container_folder`: a **bind mount** that shares a folder from your Mac into the
+  box. MySQL runs every `.sql` file in `/docker-entrypoint-initdb.d` on first start, which creates
+  the `users` / `authorities` tables and the test users `john`, `mary` and `susan`.
+- `mysql:8.4` is an image **somebody else already built**. Docker *pulled* it from Docker Hub, so we
+  needed no Dockerfile.
+- There's no `-p`. Only the app needs MySQL and it's on the same street, so no door to the outside. 🔒
+
+MySQL needs about 15–30 seconds to wake up:
+
+```bash
+docker logs -f mysql        # wait for "ready for connections" with "port: 3306"; Ctrl+C to leave
+```
+
+(Wait for the *second* such line. MySQL restarts itself once during first-time setup.)
+
+### 🛠 Part C: Start the app on the same street
+
+```bash
+docker run -d --name ems --network ems-net -p 8080:8080 \
+  -e SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/employeedb \
+  -e SPRING_DATASOURCE_USERNAME=empuser \
+  -e SPRING_DATASOURCE_PASSWORD=emppass \
+  my-first-image:1.0
+
+docker logs -f ems          # look for "Started EmployeeManagementApplication"
+```
+
+The URL is `jdbc:mysql://`**`mysql`**`:3306/employeedb`. That's the container name, not `localhost` and
+not `host.docker.internal`. 🎯
+
+### 🧪 Part D: Prove it works
+
+```bash
+# Read (john is an EMPLOYEE)
+curl -u john:test123 http://localhost:8080/api/v1/employees
+
+# Create an employee (mary is a MANAGER)
+curl -u mary:test123 -X POST http://localhost:8080/api/v1/employees \
+  -H "Content-Type: application/json" \
+  -d '{"type":"DEVELOPER","name":"Asha Rao","department":"ENGINEERING","baseSalary":85000,"hireDate":"2026-12-03","status":"ACTIVE","primaryLanguage":"Java"}'
+```
+
+Peek **inside the MySQL box** with `docker exec`, which runs a command inside a running container:
+
+```bash
+docker exec -it mysql mysql -uempuser -pemppass employeedb -e "SELECT id, name, department FROM employee;"
+```
+
+You should see Asha: your data followed through all three layers (you → app container → database container).
+
+### 🧪 Mini experiments
+1. **See the neighborhood:** `docker network inspect ems-net` lists both containers and their addresses.
+2. **Break it on purpose:** `docker stop mysql`, then call the API. It errors because the app lost its
+   database. `docker start mysql` brings it back.
+
+### 🛠 Clean up
+
+```bash
+docker rm -f ems mysql      # -f = stop and remove in one go
+docker network rm ems-net
+```
+
+> ⚠️ **Teaser for Step 5:** MySQL had no *volume*, so when the container was removed, **Asha
+> disappeared with it**. Containers forget everything when they're deleted. Volumes fix that.
+
+---
+
 ## 📝 Cheat sheet so far
 
 | Command | Meaning |
@@ -255,10 +378,16 @@ docker rm ems     # delete the container (the image stays on the shelf!)
 | `docker ps` / `docker ps -a` | List running / all containers |
 | `docker logs [-f] X` | Read (or follow) a container's output |
 | `docker stop X` / `docker rm X` | Stop / delete a container |
+| `docker network create X` | Make a private neighborhood |
+| `--network X` | Put a container in that neighborhood |
+| `-v host:container` | Share a folder or volume into a container |
+| `docker exec -it X cmd` | Run a command inside a running container |
+| `docker rm -f X` | Force-remove a container, even if it's running |
 
 ---
 
-## ⏭ Next time: Step 3
+## ⏭ Next time: Step 4
 
-Run MySQL in its own container and connect the two boxes by hand, using a Docker **network**, so
-the app can find the database by name instead of `localhost`.
+Replace all those long `docker run` commands with **Docker Compose**: one file
+(`docker-compose.yml`) and one command (`docker compose up`) that builds the app, starts MySQL, creates
+the network and wires everything together.
