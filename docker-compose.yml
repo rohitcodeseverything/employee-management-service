@@ -28,6 +28,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/employeedb
       SPRING_DATASOURCE_USERNAME: empuser
       SPRING_DATASOURCE_PASSWORD: emppass
+      # Don't wipe and re-seed employees on every start, so data in the volume is kept
+      EMS_SEED_ENABLED: "false"
     ports:
       - "8080:8080"
 

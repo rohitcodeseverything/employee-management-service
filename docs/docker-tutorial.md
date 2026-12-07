@@ -2,7 +2,7 @@
 
 A beginner-friendly, step-by-step guide to running this Spring Boot service in Docker.
 
-**Progress:** Step 1 ✅ · Step 2 ✅ · Step 3 ✅ · Step 4 ⏭ next
+**Progress:** Step 1 ✅ · Step 2 ✅ · Step 3 ✅ · Step 4 ✅ · Step 5 ✅ · Step 6 ⏭ next
 
 ---
 
@@ -43,8 +43,8 @@ What we end up with is **two boxes that talk to each other**:
 1. **Build an image** from the Dockerfile ✅
 2. **Run a container** from that image ✅
 3. Start a database container and connect the two by hand ✅
-4. Replace all of that with Docker Compose
-5. Volumes: how data survives restarts
+4. Replace all of that with Docker Compose ✅
+5. Volumes: how data survives restarts ✅
 6. Everyday commands: logs, stop, clean up
 
 ### Files in this repo
@@ -366,6 +366,193 @@ docker network rm ems-net
 
 ---
 
+## Step 4: Docker Compose
+
+In Step 3 you typed several long commands (network, MySQL, app) and had to remember the order.
+**Compose** lets you write all of that **once, in a file** and run **one command**. Think of it as a
+play-set plan: "put these two models on the table, connect them, and start them in the right order."
+
+### 🔍 Read it: every `docker run` flag has a home in `docker-compose.yml`
+
+| In Step 3 you typed… | In the compose file it's… |
+|---|---|
+| `docker network create ems-net` | **nothing!** Compose makes a network automatically |
+| `--name mysql` | the service name `mysql:` (also its name on the street) |
+| `mysql:8.4` | `image: mysql:8.4` |
+| `-e MYSQL_DATABASE=...` | `environment:` list |
+| `-v ...:/docker-entrypoint-initdb.d:ro` | `volumes:` list |
+| `-p 8080:8080` | `ports:` list |
+| `docker build -t my-first-image:1.0 .` | `build: ./employee-management` |
+| `--network ems-net` | **nothing!** all services share the network by default |
+
+Two parts are new:
+
+**1. `healthcheck` on `mysql`**: every 5 seconds Docker asks MySQL "are you awake?" In Step 3 you
+watched the logs for "ready for connections". This does the waiting for you.
+
+**2. `depends_on` with `condition: service_healthy` on `app`**: "don't start the app until MySQL
+answers *healthy*." Without it the app starts too early and crashes, like arriving at a party before
+the host has opened the door.
+
+```
+ docker compose up
+        │
+        ├─▶ creates network + volume
+        ├─▶ starts 🐬 mysql ──(checks every 5s)──▶ healthy ✅
+        └─▶ builds 📦 app image ─────────────────────▶ then starts the app
+```
+
+### ⚠️ Check the port first
+
+The compose file publishes MySQL on host port **3306**. If another MySQL (a local install or an
+old container) is *running* on 3306, Compose fails with `port is already allocated`. Check with
+`docker ps`. If it's taken, change that line to `"3307:3306"`.
+
+Also remove Step 3 leftovers:
+
+```bash
+docker rm -f ems mysql 2>/dev/null
+docker network rm ems-net 2>/dev/null
+```
+
+### 🛠 One command
+
+From the **repo root**:
+
+```bash
+docker compose up -d --build
+```
+
+- `up`: create and start everything in the file.
+- `-d`: in the background.
+- `--build`: rebuild the app image first (the cache keeps this fast).
+
+```bash
+docker compose ps            # mysql should say "healthy"
+docker compose logs -f app   # follow the app's logs; Ctrl+C to leave
+curl -u john:test123 http://localhost:8080/api/v1/employees
+```
+
+### 🧪 Mini experiments
+1. **See what Compose made for you:** `docker network ls` and `docker volume ls` show a network
+   `employee-management-service_default` and a volume `employee-management-service_mysql-data`. You
+   didn't create either one.
+2. **Restart one service:** `docker compose restart app`
+3. **Stop everything:** `docker compose down` removes the containers and network, but **not the
+   volume** (a hint for Step 5).
+
+---
+
+## Step 5: Volumes, a toy box that survives
+
+### The problem (you saw it in Step 3)
+A container's own storage is like **drawing on a whiteboard inside the box**. Throw the box away and
+the drawing goes too.
+
+### The fix: a volume
+A **volume** is a **toy box that lives outside the container**, managed by Docker. The container just
+plugs into it:
+
+```
+ 📦 mysql container  ──plugged into──▶  🧰 volume "mysql-data"
+   (can be deleted)                       (stays safe on your disk)
+   MySQL writes to /var/lib/mysql  ───────▶ files actually live in the volume
+```
+
+Delete the container, make a new one, plug it into the same toy box, and **the data is still there**.
+
+### 🔍 Two kinds of sharing in our compose file
+
+```yaml
+services:
+  mysql:
+    volumes:
+      - mysql-data:/var/lib/mysql                            # named volume (the toy box)
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro   # bind mount (a shared folder)
+volumes:
+  mysql-data:                                                # declares the toy box
+```
+
+| | **Named volume** | **Bind mount** |
+|---|---|---|
+| Looks like | `mysql-data:/var/lib/mysql` | `./docker/mysql/init:/docker-...` |
+| Where's the data? | Docker decides and manages it | A folder **you** pick on your Mac |
+| Good for | Database files, data you want kept | Sharing your own files in (like our SQL script) |
+
+### 🕵️ The trap: the app was wiping the data itself
+
+`EmployeeManagementApplication` has a `CommandLineRunner` that runs **on every app start**: it calls
+`deleteAll()` and then re-creates four sample employees. So even though the volume kept the database
+files, the *app* erased the employees each time it started, and "data survives" looked false.
+
+The fix is a switch. The runner now has
+`@ConditionalOnProperty(name = "ems.seed.enabled", matchIfMissing = true)`:
+
+- **On by default.** Running from IntelliJ behaves exactly as before.
+- `docker-compose.yml` sets `EMS_SEED_ENABLED: "false"` for the app, so containers keep their data.
+- Want the sample employees back in Docker? Set it to `"true"` and run `docker compose up -d`.
+
+> 💡 **Lesson:** a volume only *keeps* data. If your own code deletes it on startup, Docker can't help.
+> Always check what your app does at boot.
+
+### 🛠 Experiment 1: data survives `down`
+
+Start clean so no leftovers confuse the test, then rebuild (the code changed):
+
+```bash
+docker compose down -v
+docker compose up -d --build
+```
+
+Wait until `docker compose ps` shows mysql **healthy** and the app is up. The employee list starts
+empty (`[]`). Create one:
+
+```bash
+curl -u mary:test123 -X POST http://localhost:8080/api/v1/employees \
+  -H "Content-Type: application/json" \
+  -d '{"type":"DEVELOPER","name":"Asha Rao","department":"ENGINEERING","baseSalary":85000,"hireDate":"2026-12-07","status":"ACTIVE","primaryLanguage":"Java"}'
+```
+
+Note the `id`, then **destroy the containers** and bring everything back:
+
+```bash
+docker compose down
+docker ps -a                # the mysql and app containers are gone
+docker compose up -d
+curl -u john:test123 http://localhost:8080/api/v1/employees
+```
+
+**The employee is still there with the same `id`.** 🎉 The containers were brand new, but the toy
+box was the same one.
+
+### 🛠 Experiment 2: look at the toy box
+
+```bash
+docker volume ls
+docker volume inspect employee-management-service_mysql-data
+```
+
+Compose puts the project (folder) name in front. `Mountpoint` is where Docker keeps it. On a Mac that
+path is inside Docker's hidden Linux VM, which is normal.
+
+### 🛠 Experiment 3: delete the toy box on purpose
+
+```bash
+docker compose down -v      # -v = also delete volumes
+docker compose up -d
+curl -u john:test123 http://localhost:8080/api/v1/employees
+```
+
+Now the list is **empty**: the toy box was thrown away. But `john` still logs in, because the init
+script ran again on the fresh, empty database.
+
+> ⚠️ **Remember**
+> - `docker compose down` **keeps** your data. `docker compose down -v` **erases** it.
+> - The init script (`/docker-entrypoint-initdb.d`) runs **only when the volume is empty**. If you edit
+>   `01-security-schema.sql`, run `down -v` so MySQL runs it again.
+
+---
+
 ## 📝 Cheat sheet so far
 
 | Command | Meaning |
@@ -383,11 +570,18 @@ docker network rm ems-net
 | `-v host:container` | Share a folder or volume into a container |
 | `docker exec -it X cmd` | Run a command inside a running container |
 | `docker rm -f X` | Force-remove a container, even if it's running |
+| `docker compose up -d --build` | Build (if needed) and start everything in the background |
+| `docker compose ps` | Status of this project's containers |
+| `docker compose logs -f [service]` | Follow logs |
+| `docker compose restart [service]` | Restart one service |
+| `docker compose down` | Stop and remove containers and the network (keeps volumes) |
+| `docker compose down -v` | Same, **and delete the volumes** (data gone!) |
+| `docker volume ls` / `inspect X` / `rm X` | List / inspect / delete volumes |
 
 ---
 
-## ⏭ Next time: Step 4
+## ⏭ Next time: Step 6
 
-Replace all those long `docker run` commands with **Docker Compose**: one file
-(`docker-compose.yml`) and one command (`docker compose up`) that builds the app, starts MySQL, creates
-the network and wires everything together.
+Everyday commands: shell access into a container (`docker exec`), rebuilding after code changes,
+checking disk usage and cleaning up (`docker system df`, `docker system prune`), and a wrap-up of
+the whole tutorial.

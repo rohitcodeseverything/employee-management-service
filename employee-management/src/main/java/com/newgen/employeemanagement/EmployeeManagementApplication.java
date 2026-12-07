@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 
 import java.time.LocalDate;
@@ -20,7 +21,10 @@ public class EmployeeManagementApplication {
         SpringApplication.run(EmployeeManagementApplication.class, args);
 	}
 
+    // Wipes all employees and re-creates the samples on every start. On by default;
+    // set ems.seed.enabled=false (env EMS_SEED_ENABLED=false) to keep existing data.
     @Bean
+    @ConditionalOnProperty(name = "ems.seed.enabled", havingValue = "true", matchIfMissing = true)
     public CommandLineRunner commandLineRunner(EmployeeService employeeService) {
         return args -> {
             deleteAllEmployees(employeeService);
