@@ -2,7 +2,7 @@
 
 A beginner-friendly, step-by-step guide to building a React app for this Spring Boot service.
 
-**Progress:** Lesson 0 ✅ · Lesson 1 ⏭ now
+**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ⏭ next
 
 ---
 
@@ -143,3 +143,93 @@ On Mac, if `code` is not found: in VS Code press `Cmd+Shift+P` and run
 1. Which one is the skeleton, the clothes, and the muscles?
 2. In the restaurant, what is React and what is Spring Boot?
 3. What does npm do?
+
+---
+
+## Lesson 1 — HTML, CSS and JavaScript basics
+
+The practice files live in `web-basics/`. No React yet.
+
+### Part A: HTML (the skeleton)
+
+HTML is made of **boxes with name tags**. A box opens with a tag and closes with a tag:
+
+```
+<h1>     Employee Management     </h1>
+ open          content           close (note the /)
+```
+
+| Tag | Meaning |
+|---|---|
+| `<html>` | The whole page |
+| `<head>` | Information about the page, such as the tab title |
+| `<body>` | Everything you can see |
+| `<h1>`, `<h2>` | Big heading, smaller heading |
+| `<p>` | Paragraph |
+| `<table>`, `<tr>`, `<th>`, `<td>` | Table, row, header cell, normal cell |
+| `<button>` | Button (does nothing until we add JavaScript) |
+
+Boxes go **inside** other boxes, like nesting dolls. `border="1"` is an **attribute**: an extra
+setting written on the opening tag.
+
+Open the page from the repo folder. Mac:
+
+```bash
+open -a "Brave Browser" web-basics/index.html
+```
+
+Windows (PowerShell):
+
+```bash
+start web-basics\index.html
+```
+
+**Exercise:** add a second employee row, add a `Salary` column, and change the tab title.
+Save, then refresh the browser.
+
+### Part B: CSS (the clothes)
+
+A CSS rule says **who** to dress and **what** they wear:
+
+```css
+h1 {              /* who: every h1 */
+  color: navy;    /* what: property: value; */
+}
+```
+
+`index.html` loads the clothes with `<link rel="stylesheet" href="style.css" />` in `<head>`.
+
+| Property | Changes |
+|---|---|
+| `color` | Text colour |
+| `background-color` | Colour behind the text |
+| `font-family` | The lettering style |
+| `padding` | Space **inside** a box, around its content |
+| `margin` | Space **outside** a box, between it and others |
+
+A **class** is a name sticker for dressing only some boxes: write `class="primary"` in HTML and
+`.primary { ... }` (with a dot) in CSS.
+
+**Exercise:** change the page font, give table cells padding, and colour only the button using a class.
+
+### Part C: JavaScript (the muscles)
+
+| Idea | Like you're 5 | Example |
+|---|---|---|
+| Variable | A labelled box | `const name = "Meera";` |
+| Object | A box with labelled compartments | `{ name: "Meera", baseSalary: 5000 }` |
+| Array | A row of boxes | `[1, 2, 3]` |
+| Function | A recipe you can reuse | `function addRow(employee) { ... }` |
+| Arrow function | A short way to write a recipe | `(x) => x * 2` |
+| Event | "When this happens, do that" | `button.addEventListener("click", ...)` |
+
+`<script src="script.js"></script>` sits at the end of `<body>`, so the page exists before the
+script looks for the button.
+
+`map` turns every item into something new; `filter` keeps only some items. React uses both a lot:
+
+```js
+const people = [{ name: "Asha", salary: 10000 }, { name: "Rohit", salary: 2000 }];
+people.map((p) => p.name);              // ["Asha", "Rohit"]
+people.filter((p) => p.salary > 5000);  // [Asha's object]
+```
