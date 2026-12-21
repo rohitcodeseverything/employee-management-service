@@ -1,0 +1,145 @@
+# React Tutorial — Employee Management UI
+
+A beginner-friendly, step-by-step guide to building a React app for this Spring Boot service.
+
+**Progress:** Lesson 0 ✅ · Lesson 1 ⏭ now
+
+---
+
+## The big picture
+
+Think of a **restaurant**:
+
+| Restaurant | Our project |
+|---|---|
+| The **kitchen**, where food is made | Spring Boot (already done) |
+| The **pantry** | MySQL |
+| The **dining room** customers see | The React app (we build this) |
+| The **waiter** carrying orders back and forth | The REST API |
+
+```
+ 🧑 you ──▶ 🖥️ React app ──"give me employees"──▶ ☕ Spring Boot ──▶ 🗄️ MySQL
+                        ◀────── JSON ───────────
+```
+
+## 8-day plan
+
+Each lesson gets its own branch, cut from the previous lesson's branch, so the app grows.
+
+| Day | Date | Lesson | Branch | What you will see |
+|---|---|---|---|---|
+| 1 | 21 Dec | 0. Setup | `react/00-setup` | Tools ready |
+| 1 | 21 Dec | 1. HTML, CSS, JavaScript basics | `react/01-web-basics` | A plain web page |
+| 2 | 22 Dec | 2. First React app, components, JSX | `react/02-components` | Your app runs in the browser |
+| 2 | 22 Dec | 3. Props | `react/03-props` | Reusable employee cards |
+| 3 | 23 Dec | 4. Lists and keys | `react/04-lists` | An employee table (sample data) |
+| 3 | 23 Dec | 5. State and events | `react/05-state` | Buttons and search that react |
+| 4 | 24 Dec | 6. Conditional rendering and forms | `react/06-forms` | An "add employee" form |
+| 5 | 25 Dec | 7. `useEffect` and calling the API | `react/07-fetch` | Real data from Spring Boot |
+| 6 | 26 Dec | 8. Create, update, delete | `react/08-crud` | The app changes the database |
+| 6 | 26 Dec | 9. Routing (several pages) | `react/09-router` | An employee detail page |
+| 7 | 27 Dec | 10. Login, roles and context | `react/10-auth` | john, mary, susan see different buttons |
+| 8 | 28 Dec | 11. Custom hooks, styling, build | `react/11-polish` | A finished app |
+
+### How every lesson works
+
+1. I explain the idea with an everyday example.
+2. We write a small amount of code, and you type the important parts.
+3. You run it and tell me what you see.
+4. You do a tiny exercise and explain the idea back in your own words.
+5. We commit, then start the next branch.
+
+---
+
+## Lesson 0 — Setup
+
+### The words you will hear
+
+| Word | Like you're 5 | What it really is |
+|---|---|---|
+| **HTML** | The **skeleton** of a page | Says what is there: a heading, a button, a table |
+| **CSS** | The **clothes** | Says how it looks: colour, size, spacing |
+| **JavaScript** | The **muscles** | Makes things happen when you click |
+| **React** | **LEGO bricks** for web pages | A JavaScript library: build small pieces, snap them together |
+| **Node.js** | An **engine** that runs JavaScript outside the browser | Needed to run the React tools |
+| **npm** | An **app store** for code | Downloads React and other packages; comes with Node |
+| **Vite** | The **workbench** | Creates the project and shows your changes instantly |
+| **VS Code** | Your **notebook** | Where you write code |
+| **DevTools** | **X-ray glasses** | Lets you look inside a web page |
+
+### What you need
+
+| Tool | On this Mac | Action |
+|---|---|---|
+| Node.js | v25.3.0 | Nothing for now |
+| npm | 11.7.0 | Nothing |
+| Git | 2.55.0 | Nothing |
+| VS Code | 1.131.0 | Add one extension |
+| Brave (a Chrome-based browser) | installed | Add React Developer Tools |
+| Docker | 28.3.0 | Needed from Lesson 7, to run the backend |
+
+Node 25 is not a long-term support (LTS) release. If a tool complains about the Node version
+later, we switch to an LTS one.
+
+### Install commands (Mac and Windows)
+
+Install only what you are missing. On Mac, use **Terminal** with [Homebrew](https://brew.sh).
+On Windows 10 or 11, use **PowerShell** with `winget`, which is built in.
+
+| Tool | Mac | Windows |
+|---|---|---|
+| Node.js and npm | `brew install node` | `winget install OpenJS.NodeJS.LTS` |
+| Git | `brew install git` | `winget install Git.Git` |
+| VS Code | `brew install --cask visual-studio-code` | `winget install Microsoft.VisualStudioCode` |
+| Brave | `brew install --cask brave-browser` | `winget install Brave.Brave` |
+| Docker Desktop | `brew install --cask docker-desktop` | `winget install Docker.DockerDesktop` |
+
+After installing on Windows, close PowerShell and open it again so it finds the new tools.
+
+Check what you have (same on both):
+
+```bash
+node -v
+npm -v
+git --version
+code --version
+docker --version
+```
+
+Install the Prettier extension (same on both):
+
+```bash
+code --install-extension esbenp.prettier-vscode
+```
+
+On Mac, if `code` is not found: in VS Code press `Cmd+Shift+P` and run
+**Shell Command: Install 'code' command in PATH**.
+
+| Shortcut | Mac | Windows |
+|---|---|---|
+| VS Code Extensions | `Cmd+Shift+X` | `Ctrl+Shift+X` |
+| Browser DevTools | `Cmd+Option+I` | `F12` or `Ctrl+Shift+I` |
+
+### Your turn
+
+1. In a terminal, check the tools:
+
+   ```bash
+   node -v
+   ```
+
+   ```bash
+   npm -v
+   ```
+
+2. In VS Code, open Extensions (see the shortcut table) and install **Prettier - Code formatter**.
+3. In Brave, install **React Developer Tools** (by Meta) from the Chrome Web Store.
+4. Play with X-ray glasses: open any website, open DevTools, click the **Elements** tab
+   and hover over the lines. Each line lights up a part of the page. That is HTML.
+5. Type a sum in the **Console** tab, such as `2 + 3`, and press Enter. That is JavaScript.
+
+### Check yourself
+
+1. Which one is the skeleton, the clothes, and the muscles?
+2. In the restaurant, what is React and what is Spring Boot?
+3. What does npm do?
