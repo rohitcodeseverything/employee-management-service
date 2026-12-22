@@ -2,7 +2,7 @@
 
 A beginner-friendly, step-by-step guide to building a React app for this Spring Boot service.
 
-**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ⏭ now
+**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ✅ · Lesson 3 ✅ · Lesson 4 ⏭ next
 
 ---
 
@@ -295,3 +295,29 @@ Each component lives in its own file. `export default` shares it, `import` bring
 
 **Capital letters matter.** `<footer>` is an ordinary HTML tag; `<Footer />` is your component.
 Using `<Footer>` inside `Footer` makes it call itself forever, and the page goes blank.
+
+---
+
+## Lesson 3 — Props
+
+**Props** are the details you hand to a component. One brick, many different results, like one
+cookie cutter with different icing.
+
+```jsx
+<EmployeeRow name="Asha" department="Engineering" />   // giving
+
+function EmployeeRow({ name, department }) {           // receiving
+  return (
+    <tr>
+      <td>{name}</td>
+      <td>{department}</td>
+    </tr>
+  );
+}
+```
+
+- `{ }` in JSX means "put the JavaScript value here".
+- Text is passed in quotes (`name="Asha"`); numbers go in braces (`salary={10000}`).
+- Props flow **down**, parent to child, and the child does not change them.
+
+**Exercise:** add a `salary` prop and a Salary column.
