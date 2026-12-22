@@ -2,7 +2,7 @@
 
 A beginner-friendly, step-by-step guide to building a React app for this Spring Boot service.
 
-**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ⏭ next
+**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ⏭ now
 
 ---
 
@@ -233,3 +233,65 @@ const people = [{ name: "Asha", salary: 10000 }, { name: "Rohit", salary: 2000 }
 people.map((p) => p.name);              // ["Asha", "Rohit"]
 people.filter((p) => p.salary > 5000);  // [Asha's object]
 ```
+
+---
+
+## Lesson 2 — First React app, components and JSX
+
+### Part A: create and run the app
+
+Run from the repo folder. Mac:
+
+```bash
+npm create vite@latest frontend -- --template react --no-interactive
+```
+
+Windows (PowerShell):
+
+```bash
+cmd /c "npm create vite@latest frontend -- --template react --no-interactive"
+```
+
+Then, on both:
+
+```bash
+cd frontend
+```
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open the address it prints (usually http://localhost:5173). `Ctrl+C` stops it.
+
+| File | Like you're 5 |
+|---|---|
+| `index.html` | An empty plate: just `<div id="root">` |
+| `src/main.jsx` | The waiter who puts your app on the plate |
+| `src/App.jsx` | Your first LEGO brick (a component) |
+| `package.json` | The shopping list of packages |
+| `node_modules/` | The shopping itself (never committed) |
+
+A **component** is a JavaScript function that returns what to show. It looks like HTML but is
+called **JSX**. Its name starts with a capital letter, and it returns **one** outer box.
+
+**Exercise:** replace everything in `src/App.jsx` with your own small `App` component.
+
+### Part B: several components
+
+```
+App
+├── Header
+├── EmployeeTable
+└── Footer
+```
+
+Each component lives in its own file. `export default` shares it, `import` brings it in, and
+`<Header />` puts it on the page.
+
+**Capital letters matter.** `<footer>` is an ordinary HTML tag; `<Footer />` is your component.
+Using `<Footer>` inside `Footer` makes it call itself forever, and the page goes blank.
