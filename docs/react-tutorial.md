@@ -2,7 +2,7 @@
 
 A beginner-friendly, step-by-step guide to building a React app for this Spring Boot service.
 
-**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ✅ · Lesson 3 ✅ · Lesson 4 ⏭ now
+**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ✅ · Lesson 3 ✅ · Lesson 4 ✅ · Lesson 5 ✅ · Lesson 6 ⏭ next
 
 ---
 
@@ -346,3 +346,29 @@ Keep the data in an **array**, and let `map` make one row per item.
 The sample data uses the same field names as the Spring Boot API.
 
 **Exercise:** add a fourth employee, then show only those earning more than 5000.
+
+---
+
+## Lesson 5 — State and events
+
+**State** is a component's memory. When it changes, React draws the component again.
+
+```jsx
+import { useState } from "react";
+
+const [search, setSearch] = useState("");   // value, changer, starting value
+```
+
+An **event** is something the user does, such as typing or clicking:
+
+```jsx
+<input value={search} onChange={(event) => setSearch(event.target.value)} />
+```
+
+- Change state only with its changer (`setSearch`), never with `search = ...`.
+- Values worked out from state, such as the filtered list, need no state of their own.
+
+**Exercise:** add a button that switches between all employees and high earners.
+
+**Keys must be unique.** Two rows with the same `key` can leave a "ghost" row behind when the list
+is filtered. The browser Console warns about it.

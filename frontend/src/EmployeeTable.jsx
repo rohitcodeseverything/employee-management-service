@@ -1,3 +1,4 @@
+import { useState } from "react";
 import EmployeeRow from "./EmployeeRow";
 
 const employees = [
@@ -7,29 +8,40 @@ const employees = [
 ];
 
 function EmployeeTable() {
+  const [search, setSearch] = useState("");
+  const [highOnly, setHighOnly] = useState(false);
+
   return (
-    <table border="1">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Department</th>
-          <th>Salary</th>
-        </tr>
-      </thead>
-      <tbody>
-        {employees
-        .filter((e) => e.baseSalary > 5000)
-        .filter((e) => e.department === "SALES")
-        .map((employee) => (
-          <EmployeeRow
-            key={employee.id}
-            name={employee.name}
-            department={employee.department}
-            salary={employee.baseSalary}
-          />
-        ))}
-      </tbody>
-    </table>
+    <div>
+      <input
+        placeholder="Search by name"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
+      <button onClick={() => setHighOnly(!highOnly)}>High earners</button>
+      <table border="1">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Salary</th>
+          </tr>
+        </thead>
+        <tbody>
+          {employees
+            .filter((e) => e.name.toLowerCase().includes(search.toLowerCase()))
+            .filter((e) => !highOnly || e.baseSalary > 5000)
+            .map((employee) => (
+              <EmployeeRow
+                key={employee.id}
+                name={employee.name}
+                department={employee.department}
+                salary={employee.baseSalary}
+              />
+            ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
