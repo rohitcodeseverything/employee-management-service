@@ -2,7 +2,7 @@
 
 A beginner-friendly, step-by-step guide to building a React app for this Spring Boot service.
 
-**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ✅ · Lesson 3 ✅ · Lesson 4 ⏭ next
+**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ✅ · Lesson 3 ✅ · Lesson 4 ⏭ now
 
 ---
 
@@ -321,3 +321,28 @@ function EmployeeRow({ name, department }) {           // receiving
 - Props flow **down**, parent to child, and the child does not change them.
 
 **Exercise:** add a `salary` prop and a Salary column.
+
+---
+
+## Lesson 4 — Lists and keys
+
+Keep the data in an **array**, and let `map` make one row per item.
+
+```jsx
+{employees.map((employee) => (
+  <EmployeeRow
+    key={employee.id}
+    name={employee.name}
+    department={employee.department}
+    salary={employee.baseSalary}
+  />
+))}
+```
+
+- `map` turns each employee object into a row.
+- `key` is a **name tag** so React can tell rows apart. Use a unique, stable value such as the id.
+- `filter` keeps only some items: `employees.filter((e) => e.baseSalary > 5000)`.
+
+The sample data uses the same field names as the Spring Boot API.
+
+**Exercise:** add a fourth employee, then show only those earning more than 5000.
