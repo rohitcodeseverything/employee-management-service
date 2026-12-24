@@ -2,7 +2,7 @@
 
 A beginner-friendly, step-by-step guide to building a React app for this Spring Boot service.
 
-**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ✅ · Lesson 3 ✅ · Lesson 4 ✅ · Lesson 5 ✅ · Lesson 6 ⏭ next
+**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ✅ · Lesson 3 ✅ · Lesson 4 ✅ · Lesson 5 ✅ · Lesson 6 ✅ · Lesson 7 ⏭ next
 
 ---
 
@@ -372,3 +372,38 @@ An **event** is something the user does, such as typing or clicking:
 
 **Keys must be unique.** Two rows with the same `key` can leave a "ghost" row behind when the list
 is filtered. The browser Console warns about it.
+
+---
+
+## Lesson 6 — Conditional rendering and forms
+
+### Part A: conditional rendering
+
+Show different things depending on state.
+
+| Pattern | Meaning |
+|---|---|
+| `{condition ? "A" : "B"}` | If yes show A, otherwise B |
+| `{condition && <p>Hi</p>}` | Show only if yes |
+
+```jsx
+{highOnly ? "Show everyone" : "High earners"}
+{visible.length === 0 && <p>No employees found.</p>}
+```
+
+### Part B: forms and passing a function down
+
+Each input keeps its value in state (a **controlled input**).
+
+A child cannot change its parent's state, so the parent passes it a function, like a walkie-talkie:
+
+```jsx
+<AddEmployeeForm onAdd={addEmployee} />   // parent gives
+function AddEmployeeForm({ onAdd }) { ... onAdd(newEmployee) ... }   // child calls
+```
+
+- `event.preventDefault()` stops the browser reloading the page on submit.
+- Never change a list in state directly. Make a new one: `setEmployees([...employees, newOne])`.
+- Added employees vanish on refresh until we connect the API.
+
+**Exercise:** refuse an empty name and show a message.
