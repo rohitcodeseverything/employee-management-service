@@ -15,7 +15,7 @@ function AddEmployeeForm({ onAdd }) {
     });
     setName("");
     setSalary("");
-  }
+  } 
 
   return (
     <form onSubmit={handleSubmit}>

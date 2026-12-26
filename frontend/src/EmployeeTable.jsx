@@ -1,17 +1,27 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import EmployeeRow from "./EmployeeRow";
 import AddEmployeeForm from "./AddEmployeeForm";
-
-const initialEmployees = [
-  { id: 1, name: "Asha", department: "ENGINEERING", baseSalary: 10000 },
-  { id: 2, name: "Rohit", department: "FINANCE", baseSalary: 4000 },
-  { id: 3, name: "Virat", department: "SALES", baseSalary: 7000 },
-];
 
 function EmployeeTable() {
   const [search, setSearch] = useState("");
   const [highOnly, setHighOnly] = useState(false);
-  const [employees, setEmployees] = useState(initialEmployees);
+  const [employees, setEmployees] = useState([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/v1/employees", {
+      headers: { Authorization: "Basic " + btoa("john:test123") },
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then((data) => setEmployees(data))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
   function addEmployee(newEmployee) {
     setEmployees([
       ...employees,
@@ -22,14 +32,13 @@ function EmployeeTable() {
     ]);
   }
 
-
   const visible = employees
     .filter((e) => e.name.toLowerCase().includes(search.toLowerCase()))
     .filter((e) => !highOnly || e.baseSalary > 5000);
 
   return (
     <div>
-      <AddEmployeeForm onAdd={addEmployee} />  
+      <AddEmployeeForm onAdd={addEmployee} />
       <input
         placeholder="Search by name"
         value={search}
@@ -38,6 +47,7 @@ function EmployeeTable() {
       <button onClick={() => setHighOnly(!highOnly)}>
         {highOnly ? "Show everyone" : "High Earners"}
       </button>
+      {error && <p>Could not load: {error}</p>}
       <table border="1">
         <thead>
           <tr>
@@ -57,7 +67,8 @@ function EmployeeTable() {
           ))}
         </tbody>
       </table>
-      {visible.length === 0 && <p>No employees found.</p>}
+      {loading && <p>Loading...</p>}
+      {!loading && !error && visible.length === 0 && <p>No employees found.</p>}
     </div>
   );
 }

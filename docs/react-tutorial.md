@@ -2,7 +2,7 @@
 
 A beginner-friendly, step-by-step guide to building a React app for this Spring Boot service.
 
-**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ✅ · Lesson 3 ✅ · Lesson 4 ✅ · Lesson 5 ✅ · Lesson 6 ✅ · Lesson 7 ⏭ next
+**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ✅ · Lesson 3 ✅ · Lesson 4 ✅ · Lesson 5 ✅ · Lesson 6 ✅ · Lesson 7 ✅ · Lesson 8 ⏭ next
 
 ---
 
@@ -407,3 +407,34 @@ function AddEmployeeForm({ onAdd }) { ... onAdd(newEmployee) ... }   // child ca
 - Added employees vanish on refresh until we connect the API.
 
 **Exercise:** refuse an empty name and show a message.
+
+---
+
+## Lesson 7 — `useEffect` and calling the API
+
+Start the backend from the repo folder (Docker Desktop open):
+
+```bash
+docker compose up -d --build
+```
+
+**Proxy** (`frontend/vite.config.js`): the browser talks only to Vite, and Vite passes `/api`
+requests to Spring Boot, so no CORS setup is needed.
+
+```js
+server: { proxy: { "/api": { target: "http://localhost:8080" } } },
+```
+
+**`useEffect`** runs code after the component appears. `[]` means "only on first appearance"
+(in development, React's StrictMode runs it twice on purpose).
+
+```jsx
+useEffect(() => {
+  fetch("/api/v1/employees", { headers }).then(...);
+}, []);
+```
+
+`fetch` answers later (a **promise**): `.then` handles the answer, `.catch` the failure.
+The sample login is written in the code for now; Lesson 10 replaces it with a login form.
+
+**Exercise:** show "Loading..." while waiting.
