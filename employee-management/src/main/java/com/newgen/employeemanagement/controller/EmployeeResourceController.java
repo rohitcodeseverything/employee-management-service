@@ -65,7 +65,7 @@ public class EmployeeResourceController {
         }
         if (existingEmployee.isPresent()) {
            var emp =  existingEmployee.get();
-           emp.keepRelationshipsOf(existingEmployee.get());
+           employee.keepRelationshipsOf(emp);
         }
         return new ResponseEntity<>(employeeService.save(employee), HttpStatus.OK);
     }

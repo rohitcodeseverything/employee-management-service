@@ -35,7 +35,7 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.PUT, "/api/v1/employees").hasRole("MANAGER")
                                 .requestMatchers(HttpMethod.PUT, "/api/v1/employees/**").hasRole("MANAGER")
                                 .requestMatchers(HttpMethod.GET, "/api/v1/employee/report").hasRole("MANAGER")
-                                .requestMatchers(HttpMethod.PATCH, "/api/v1/employees").hasRole("MANAGER")
+                                .requestMatchers(HttpMethod.PATCH, "/api/v1/employees/**").hasRole("MANAGER")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/employees/**").hasRole("ADMIN")
                                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                                 .anyRequest().denyAll());
