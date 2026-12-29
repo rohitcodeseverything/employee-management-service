@@ -1,0 +1,1 @@
+export const authHeader = { Authorization: "Basic " + btoa("susan:test123") };

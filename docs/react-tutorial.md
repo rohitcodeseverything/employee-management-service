@@ -2,7 +2,7 @@
 
 A beginner-friendly, step-by-step guide to building a React app for this Spring Boot service.
 
-**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ✅ · Lesson 3 ✅ · Lesson 4 ✅ · Lesson 5 ✅ · Lesson 6 ✅ · Lesson 7 ✅ · Lesson 8 ⏭ next
+**Progress:** Lesson 0 ✅ · Lesson 1 ✅ · Lesson 2 ✅ · Lesson 3 ✅ · Lesson 4 ✅ · Lesson 5 ✅ · Lesson 6 ✅ · Lesson 7 ✅ · Lesson 8 ✅ · Lesson 9 ⏭ next
 
 ---
 
@@ -438,3 +438,36 @@ useEffect(() => {
 The sample login is written in the code for now; Lesson 10 replaces it with a login form.
 
 **Exercise:** show "Loading..." while waiting.
+
+---
+
+## Lesson 8 — Create, update, delete
+
+| Action | HTTP method | Address |
+|---|---|---|
+| Read | `GET` | `/api/v1/employees` |
+| Create | `POST` | `/api/v1/employees` |
+| Update | `PUT` | `/api/v1/employees` |
+| Delete | `DELETE` | `/api/v1/employees/{id}` |
+
+### Part A: create with POST
+
+- `body: JSON.stringify(object)` turns a JavaScript object into text to send.
+- `Content-Type: application/json` tells the server what the text is.
+- Add the employee the **server returns**: it has the real `id`.
+- The API needs `type`, and one field for that type: `primaryLanguage` (Developer),
+  `teamSize` (Manager) or `mentorName` (Intern).
+- `frontend/src/api.js` keeps the test login in one place until Lesson 10.
+
+### Part B: delete
+
+- The row gets an `onDelete` function from the table and calls it with its own `id`.
+- `DELETE` answers `204 No Content`, so there is no JSON to read.
+- After it succeeds, keep everyone except that id: `current.filter((e) => e.id !== id)`.
+- `onClick={() => onDelete(id)}` waits for the click; `onClick={onDelete(id)}` would run immediately.
+
+### Part C: update with PUT
+
+- The row has its own state: is it being edited, and what has been typed.
+- `PUT` sends the **whole** employee, with the changed field: `{ ...employee, baseSalary: newSalary }`.
+- `map` swaps the old employee for the one the server returns.

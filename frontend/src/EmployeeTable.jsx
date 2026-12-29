@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import EmployeeRow from "./EmployeeRow";
 import AddEmployeeForm from "./AddEmployeeForm";
+import { authHeader } from "./api";
 
 function EmployeeTable() {
   const [search, setSearch] = useState("");
@@ -11,7 +12,7 @@ function EmployeeTable() {
 
   useEffect(() => {
     fetch("/api/v1/employees", {
-      headers: { Authorization: "Basic " + btoa("john:test123") },
+      headers: authHeader,
     })
       .then((response) => {
         if (!response.ok) throw new Error("HTTP " + response.status);
@@ -23,13 +24,50 @@ function EmployeeTable() {
   }, []);
 
   function addEmployee(newEmployee) {
-    setEmployees([
-      ...employees,
-      {
-        ...newEmployee,
-        id: Date.now(),
-      },
-    ]);
+        setError("");
+        fetch("/api/v1/employees", {
+            method: "POST",
+            headers: {...authHeader, "Content-Type": "application/json"},
+            body: JSON.stringify(newEmployee),
+        }).then(
+            (response) => {
+                if(!response.ok) throw new Error("HTTP " + response.status);
+                return response.json();
+            }
+        )
+        .then((saved) => setEmployees((current) => [...current, saved]))
+        .catch((err) => setError(err.message));
+  }
+
+  function deleteEmployee(id) {
+    if (!window.confirm("Delete this employee?")) return;
+    setError("");
+    fetch("/api/v1/employees/" + id, {
+        method: "DELETE",
+        headers: authHeader,
+    }).then((response) => {
+        if(!response.ok) throw new Error("HTTP " + response.status);
+        setEmployees((current) => current.filter((e) => e.id !== id));
+    })
+    .catch((err) => setError(err.message)); 
+
+  }
+
+    function updateSalary(id, newSalary) {
+    setError("");
+    const employee = employees.find((e) => e.id === id);
+
+    fetch("/api/v1/employees", {
+      method: "PUT",
+      headers: { ...authHeader, "Content-Type": "application/json" },
+      body: JSON.stringify({ ...employee, baseSalary: newSalary }),
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then((saved) => setEmployees((current) => current.map((e) => (e.id === id ? saved : e))))
+      .catch((err) => setError(err.message));
   }
 
   const visible = employees
@@ -47,19 +85,23 @@ function EmployeeTable() {
       <button onClick={() => setHighOnly(!highOnly)}>
         {highOnly ? "Show everyone" : "High Earners"}
       </button>
-      {error && <p>Could not load: {error}</p>}
+      {error && <p>Something went wrong: {error}</p>}
       <table border="1">
         <thead>
           <tr>
             <th>Name</th>
             <th>Department</th>
             <th>Salary</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
           {visible.map((employee) => (
             <EmployeeRow
               key={employee.id}
+              id={employee.id}
+              onDelete={deleteEmployee}
+              onUpdate={updateSalary}
               name={employee.name}
               department={employee.department}
               salary={employee.baseSalary}
